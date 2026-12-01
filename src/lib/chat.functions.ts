@@ -71,7 +71,7 @@ function readJson<T>(filename: string, defaultVal: T): T {
 }
 
 export const chatWithAI = createServerFn({ method: "POST" })
-  .validator(inputSchema)
+  .inputValidator(inputSchema)
   .handler(async ({ data }): Promise<{ response: string; errorLog?: string }> => {
     // Check Admin AI Settings
     const aiSettings = readJson<{ enabled: boolean; systemPrompt: string }>("ai-settings.json", {

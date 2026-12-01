@@ -1681,7 +1681,7 @@ export type AssociatedHospitalInfo = {
 
 /** Get the associated hospital details for an authenticated donor */
 export const getDonorAssociatedHospital = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z
       .object({
         donorId: z.string().optional(),
@@ -1829,7 +1829,7 @@ export const getDonorAssociatedHospital = createServerFn({ method: "POST" })
 
 /** Register a new blood donor */
 export const registerDonor = createServerFn({ method: "POST" })
-  .validator(donorSchema)
+  .inputValidator(donorSchema)
   .handler(async ({ data }): Promise<{ success: boolean; id?: string; error?: string }> => {
     try {
       const session = getDonorSessionFromCookie();
@@ -2033,7 +2033,7 @@ export const registerDonor = createServerFn({ method: "POST" })
 
 /** Register a donation from the Donor Portal with exact Hospital relationship */
 export const registerDonation = createServerFn({ method: "POST" })
-  .validator(donationRegistrationSchema)
+  .inputValidator(donationRegistrationSchema)
   .handler(
     async ({
       data,
@@ -2352,7 +2352,7 @@ export const registerDonation = createServerFn({ method: "POST" })
 
 /** Submit a new blood request — automatically checks local stock first */
 export const submitBloodRequest = createServerFn({ method: "POST" })
-  .validator(bloodRequestSchema)
+  .inputValidator(bloodRequestSchema)
   .handler(async ({ data }): Promise<{ success: boolean; id?: string; error?: string; localStockAvailable?: boolean; availableUnits?: number }> => {
     try {
       const session = getHospitalSessionFromCookie();
@@ -3023,7 +3023,7 @@ export const getBloodDashboard = createServerFn({ method: "GET" }).handler(
 
 /** Get a single request status (for patient tracking) */
 export const getRequestStatus = createServerFn({ method: "POST" })
-  .validator(z.object({ requestId: z.string().min(1) }))
+  .inputValidator(z.object({ requestId: z.string().min(1) }))
   .handler(async ({ data }): Promise<{ found: boolean; request?: BloodRequest }> => {
     const requests = readJson<BloodRequest[]>("blood-requests.json", []);
     const request = requests.find((r) => r.id === data.requestId);
@@ -3035,7 +3035,7 @@ export const getRequestStatus = createServerFn({ method: "POST" })
 
 /** Update blood inventory */
 export const updateBloodInventory = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       bloodGroup: bloodGroupEnum,
       available: z.number().int().min(0),
@@ -3100,7 +3100,7 @@ export const updateBloodInventory = createServerFn({ method: "POST" })
 
 /** Get blood inventory for currently logged-in hospital or associated hospital */
 export const fetchHospitalInventory = createServerFn({ method: "POST" })
-  .validator((data?: { hospitalId?: string }) => data)
+  .inputValidator((data?: { hospitalId?: string }) => data)
   .handler(async ({ data }) => {
     try {
       const hospitalSession = getHospitalSessionFromCookie();
@@ -3137,7 +3137,7 @@ export const fetchAllBloodInventory = createServerFn({ method: "POST" }).handler
 
 /** Delete/Remove a blood inventory record from hospital stock */
 export const deleteBloodInventoryRecord = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       bloodGroup: bloodGroupEnum,
     }),
@@ -3178,7 +3178,7 @@ export const deleteBloodInventoryRecord = createServerFn({ method: "POST" })
 
 /** Issue blood directly from hospital's local inventory */
 export const issueBloodFromInventory = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       bloodGroup: bloodGroupEnum,
       units: z.number().int().min(1),
@@ -3275,7 +3275,7 @@ export const issueBloodFromInventory = createServerFn({ method: "POST" })
 
 /** Update a request status */
 export const updateRequestStatus = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string().min(1),
       status: z.enum([
@@ -3359,7 +3359,7 @@ export const updateRequestStatus = createServerFn({ method: "POST" })
 
 /** Find matching donors for a blood group (staff-only — returns anonymized info) */
 export const findMatchingDonors = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       bloodGroup: bloodGroupEnum,
       city: z.string().optional(),
@@ -3626,7 +3626,7 @@ function getMockHospitals(city: string): HospitalItem[] {
 
 /** Search for hospitals based on state and city using Google Places */
 export const searchHospitalsByCity = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       state: z.string().min(1),
       city: z.string().min(1),
@@ -3824,7 +3824,7 @@ async function triggerCoordination(request: BloodRequest): Promise<void> {
 
 /** Verify a blood request — kept for API compatibility, but all requests are auto-verified on submission */
 export const verifyBloodRequest = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       status: z.enum(["Verified", "Rejected"]),
@@ -3850,7 +3850,7 @@ export const verifyBloodRequest = createServerFn({ method: "POST" })
 
 /** Contact a specific hospital in coordination list (resends notification / SMS) */
 export const contactHospital = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       hospitalId: z.string(),
@@ -3912,7 +3912,7 @@ export const contactHospital = createServerFn({ method: "POST" })
 
 /** Get complete blood request details with coordination details and matching donor stats */
 export const getBloodRequestDetails = createServerFn({ method: "POST" })
-  .validator(z.object({ requestId: z.string().min(1) }))
+  .inputValidator(z.object({ requestId: z.string().min(1) }))
   .handler(
     async ({
       data,
@@ -4019,7 +4019,7 @@ export const getBloodRequestDetails = createServerFn({ method: "POST" })
  * Used by the Request Blood page to populate the interactive map dynamically.
  */
 export const getMatchingDonorsForMap = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       bloodGroup: bloodGroupEnum,
       city: z.string().optional(),
@@ -4200,7 +4200,7 @@ export const getMatchingDonorsForMap = createServerFn({ method: "POST" })
  * Sends email+SMS to the hospital's official contact details from hospitals.json.
  */
 export const notifyMatchingDonorsAtHospital = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       hospitalId: z.string(),
@@ -4251,7 +4251,7 @@ export const notifyMatchingDonorsAtHospital = createServerFn({ method: "POST" })
 
 /** Delete a fulfilled blood request permanently */
 export const deleteBloodRequest = createServerFn({ method: "POST" })
-  .validator(z.object({ requestId: z.string().min(1) }))
+  .inputValidator(z.object({ requestId: z.string().min(1) }))
   .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
     try {
       const requests = readJson<BloodRequest[]>("blood-requests.json", []);
@@ -4282,7 +4282,7 @@ export const deleteBloodRequest = createServerFn({ method: "POST" })
   });
 
 export const recordCallAction = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       hospitalId: z.string(),
@@ -4309,7 +4309,7 @@ export const recordCallAction = createServerFn({ method: "POST" })
   });
 
 export const closeBloodRequest = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       sourceHospitalName: z.string(),
@@ -4425,7 +4425,7 @@ export const closeBloodRequest = createServerFn({ method: "POST" })
   });
 
 export const getEligibleDonorsForRequest = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
     }),
@@ -4913,7 +4913,7 @@ async function sendHospitalBloodReceivedEmail(
  * Used by Create Request to show real-time available stock.
  */
 export const getMatchingStockHospitals = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       bloodGroup: bloodGroupEnum,
       unitsRequired: z.number().optional().default(1),
@@ -5324,7 +5324,7 @@ export const getMatchingStockHospitals = createServerFn({ method: "POST" })
  * Reads live blood stock directly from blood-inventory.json and matches compatible stock.
  */
 export const getRecommendedHospitalsForRequest = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string().optional(),
       bloodGroup: bloodGroupEnum.optional(),
@@ -5735,7 +5735,7 @@ export const getRecommendedHospitalsForRequest = createServerFn({ method: "POST"
  * - Records communication log
  */
 export const fulfillRequestFromOwnStock = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       unitsToFulfill: z.number().int().min(1).optional(),
@@ -5957,7 +5957,7 @@ export const fulfillRequestFromOwnStock = createServerFn({ method: "POST" })
  * Saves recipient/dispatch relationships and prevents duplicate dispatches.
  */
 export const sendBloodRequestToMatchingHospitals = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       hospitalIds: z.array(z.string()).optional(),
@@ -6143,7 +6143,7 @@ export const sendBloodRequestToMatchingHospitals = createServerFn({ method: "POS
  * Enforces Stock Protection, records fulfillment, deducts stock, closes remaining requests if full, and sends email notification.
  */
 export const respondToBloodRequest = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       hospitalId: z.string(),
@@ -6459,7 +6459,7 @@ export const respondToBloodRequest = createServerFn({ method: "POST" })
  * Hospital Portal: Record blood dispatch from supplying hospital.
  */
 export const recordHospitalBloodDispatch = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       hospitalId: z.string(),
@@ -6525,7 +6525,7 @@ export const recordHospitalBloodDispatch = createServerFn({ method: "POST" })
  * Hospital Portal: Record blood received, update stock across both hospitals, close competed requests if fully fulfilled, and send email notification.
  */
 export const recordHospitalBloodReceived = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       hospitalId: z.string(),
@@ -6746,7 +6746,7 @@ export const recordHospitalBloodReceived = createServerFn({ method: "POST" })
  * Maintains full linkage: Patient Request ID -> Hospital -> Blood Unit -> Donor/Donation Record -> Fulfillment.
  */
 export const recordDonorDonationForRequest = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       // Donor Personal Information
@@ -6977,7 +6977,7 @@ export const recordDonorDonationForRequest = createServerFn({ method: "POST" })
  * Hospital Portal: Get incoming blood requests dispatched to this hospital.
  */
 export const getIncomingHospitalBloodRequests = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       hospitalId: z.string(),
     }),
@@ -7004,7 +7004,7 @@ export const getIncomingHospitalBloodRequests = createServerFn({ method: "POST" 
  * Log emergency donor contact action by staff member.
  */
 export const logDonorEmergencyContact = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       donorId: z.string(),
@@ -7061,7 +7061,7 @@ export const logDonorEmergencyContact = createServerFn({ method: "POST" })
   });
 
 export const updateDonorContactStatus = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       donorId: z.string(),
       contactStatus: z.enum(["Not Contacted", "Contacted", "Accepted", "Declined"]),
@@ -7138,7 +7138,7 @@ export const getAdminHospitals = createServerFn({ method: "GET" }).handler(async
 });
 
 export const updateHospitalStatus = createServerFn({ method: "POST" })
-  .validator(z.object({ hospitalId: z.string(), status: z.string() }))
+  .inputValidator(z.object({ hospitalId: z.string(), status: z.string() }))
   .handler(async ({ data }) => {
     const accounts = readJson<any[]>("hospital-accounts.json", []);
     const idx = accounts.findIndex((a) => a.id === data.hospitalId);
@@ -7151,7 +7151,7 @@ export const updateHospitalStatus = createServerFn({ method: "POST" })
   });
 
 export const updateHospitalAdminInfo = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       id: z.string(),
       name: z.string(),
@@ -7193,7 +7193,7 @@ export const getAdminDonors = createServerFn({ method: "GET" }).handler(async ()
 });
 
 export const updateDonorAdminInfo = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       id: z.string(),
       name: z.string(),
@@ -7221,7 +7221,7 @@ export const updateDonorAdminInfo = createServerFn({ method: "POST" })
   });
 
 export const updateDonorStatus = createServerFn({ method: "POST" })
-  .validator(z.object({ donorId: z.string(), status: z.enum(["active", "inactive"]) }))
+  .inputValidator(z.object({ donorId: z.string(), status: z.enum(["active", "inactive"]) }))
   .handler(async ({ data }) => {
     const donors = readJson<any[]>("blood-donors.json", []);
     const idx = donors.findIndex((d) => d.id === data.donorId);
@@ -7234,7 +7234,7 @@ export const updateDonorStatus = createServerFn({ method: "POST" })
   });
 
 export const softDeleteDonor = createServerFn({ method: "POST" })
-  .validator(z.object({ donorId: z.string().min(1) }))
+  .inputValidator(z.object({ donorId: z.string().min(1) }))
   .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
     try {
       const donors = readJson<BloodDonor[]>("blood-donors.json", []);
@@ -7253,7 +7253,7 @@ export const softDeleteDonor = createServerFn({ method: "POST" })
   });
 
 export const restoreDonor = createServerFn({ method: "POST" })
-  .validator(z.object({ donorId: z.string().min(1) }))
+  .inputValidator(z.object({ donorId: z.string().min(1) }))
   .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
     try {
       const donors = readJson<BloodDonor[]>("blood-donors.json", []);
@@ -7272,7 +7272,7 @@ export const restoreDonor = createServerFn({ method: "POST" })
   });
 
 export const permanentlyDeleteDonor = createServerFn({ method: "POST" })
-  .validator(z.object({ donorId: z.string().min(1) }))
+  .inputValidator(z.object({ donorId: z.string().min(1) }))
   .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
     try {
       const donors = readJson<BloodDonor[]>("blood-donors.json", []);
@@ -7402,7 +7402,7 @@ export const getAdminAuditLogs = createServerFn({ method: "GET" }).handler(async
 });
 
 export const logAdminAuditAction = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       action: z.string(),
       targetType: z.enum(["Hospital", "Donor", "BloodRequest", "Inventory", "UserAccount", "Settings", "Feedback"]),
@@ -7429,7 +7429,7 @@ export const logAdminAuditAction = createServerFn({ method: "POST" })
   });
 
 export const approveHospitalAdmin = createServerFn({ method: "POST" })
-  .validator(z.object({ hospitalId: z.string(), adminName: z.string().optional() }))
+  .inputValidator(z.object({ hospitalId: z.string(), adminName: z.string().optional() }))
   .handler(async ({ data }) => {
     const accounts = readJson<any[]>("hospital-accounts.json", []);
     const hospitals = readJson<any[]>("hospitals.json", []);
@@ -7470,7 +7470,7 @@ export const approveHospitalAdmin = createServerFn({ method: "POST" })
   });
 
 export const rejectHospitalAdmin = createServerFn({ method: "POST" })
-  .validator(z.object({ hospitalId: z.string(), reason: z.string().default("Application criteria not met"), adminName: z.string().optional() }))
+  .inputValidator(z.object({ hospitalId: z.string(), reason: z.string().default("Application criteria not met"), adminName: z.string().optional() }))
   .handler(async ({ data }) => {
     const accounts = readJson<any[]>("hospital-accounts.json", []);
     const hospitals = readJson<any[]>("hospitals.json", []);
@@ -7513,7 +7513,7 @@ export const rejectHospitalAdmin = createServerFn({ method: "POST" })
   });
 
 export const suspendHospitalAdmin = createServerFn({ method: "POST" })
-  .validator(z.object({ hospitalId: z.string(), reason: z.string().optional(), adminName: z.string().optional() }))
+  .inputValidator(z.object({ hospitalId: z.string(), reason: z.string().optional(), adminName: z.string().optional() }))
   .handler(async ({ data }) => {
     const accounts = readJson<any[]>("hospital-accounts.json", []);
     const hospitals = readJson<any[]>("hospitals.json", []);
@@ -7553,7 +7553,7 @@ export const suspendHospitalAdmin = createServerFn({ method: "POST" })
   });
 
 export const reactivateHospitalAdmin = createServerFn({ method: "POST" })
-  .validator(z.object({ hospitalId: z.string(), adminName: z.string().optional() }))
+  .inputValidator(z.object({ hospitalId: z.string(), adminName: z.string().optional() }))
   .handler(async ({ data }) => {
     const accounts = readJson<any[]>("hospital-accounts.json", []);
     const hospitals = readJson<any[]>("hospitals.json", []);
@@ -7593,7 +7593,7 @@ export const reactivateHospitalAdmin = createServerFn({ method: "POST" })
   });
 
 export const suspendDonorAdmin = createServerFn({ method: "POST" })
-  .validator(z.object({ donorId: z.string(), reason: z.string().optional(), adminName: z.string().optional() }))
+  .inputValidator(z.object({ donorId: z.string(), reason: z.string().optional(), adminName: z.string().optional() }))
   .handler(async ({ data }) => {
     const donors = readJson<BloodDonor[]>("blood-donors.json", []);
     const accounts = readJson<any[]>("donor-accounts.json", []);
@@ -7632,7 +7632,7 @@ export const suspendDonorAdmin = createServerFn({ method: "POST" })
   });
 
 export const reactivateDonorAdmin = createServerFn({ method: "POST" })
-  .validator(z.object({ donorId: z.string(), adminName: z.string().optional() }))
+  .inputValidator(z.object({ donorId: z.string(), adminName: z.string().optional() }))
   .handler(async ({ data }) => {
     const donors = readJson<BloodDonor[]>("blood-donors.json", []);
     const accounts = readJson<any[]>("donor-accounts.json", []);
@@ -7671,7 +7671,7 @@ export const reactivateDonorAdmin = createServerFn({ method: "POST" })
   });
 
 export const updateBloodRequestAdminStatus = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       status: z.enum(["Active", "Pending", "Partially Fulfilled", "Fulfilled", "Cancelled", "No Longer Required"]),
@@ -7715,7 +7715,7 @@ export const updateBloodRequestAdminStatus = createServerFn({ method: "POST" })
   });
 
 export const adjustBloodInventoryAdmin = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       hospitalId: z.string(),
       hospitalName: z.string().optional(),
@@ -7859,7 +7859,7 @@ export type BloodTraceabilityResult = {
 };
 
 export const getBloodUnitTraceability = createServerFn({ method: "POST" })
-  .validator(z.object({ identifier: z.string().min(1) }))
+  .inputValidator(z.object({ identifier: z.string().min(1) }))
   .handler(async ({ data }): Promise<BloodTraceabilityResult> => {
     const term = data.identifier.trim().toLowerCase();
     const allDonations = readJson<DonorDonationRecord[]>("donor-donations.json", []);
@@ -8084,7 +8084,7 @@ export const getAdminAccountsList = createServerFn({ method: "GET" }).handler(as
 });
 
 export const createAdminAccountAction = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       name: z.string().min(2),
       username: z.string().min(3),
@@ -8135,7 +8135,7 @@ export const createAdminAccountAction = createServerFn({ method: "POST" })
   });
 
 export const deleteAdminAccountAction = createServerFn({ method: "POST" })
-  .validator(z.object({ adminId: z.string(), executorAdminName: z.string().optional() }))
+  .inputValidator(z.object({ adminId: z.string(), executorAdminName: z.string().optional() }))
   .handler(async ({ data }) => {
     if (data.adminId === "admin_root") {
       return { success: false, error: "The Root Administrator account cannot be deleted." };
@@ -8162,7 +8162,7 @@ export const deleteAdminAccountAction = createServerFn({ method: "POST" })
   });
 
 export const respondToAdminFeedback = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       id: z.string(),
       status: z.enum(["new", "reviewed", "planned", "resolved"]),
@@ -8212,7 +8212,7 @@ export const respondToAdminFeedback = createServerFn({ method: "POST" })
   });
 
 export const updateAISettings = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       enabled: z.boolean().optional(),
       systemPrompt: z.string().optional(),
@@ -9312,7 +9312,7 @@ export const getCommunicationLogs = createServerFn({ method: "GET" }).handler(as
 });
 
 export const deleteCommunicationLog = createServerFn({ method: "POST" })
-  .validator(z.object({ id: z.string().min(1) }))
+  .inputValidator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
     try {
       const logs = readJson<any[]>("blood-communication-logs.json", []);
@@ -9330,7 +9330,7 @@ export const deleteCommunicationLog = createServerFn({ method: "POST" })
   });
 
 export const updateDonorProfile = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       donorId: z.string(),
       name: z.string(),
@@ -9380,7 +9380,7 @@ export const updateDonorProfile = createServerFn({ method: "POST" })
   });
 
 export const updateDonorPassword = createServerFn({ method: "POST" })
-  .validator(z.object({ donorId: z.string(), oldPassword: z.string(), newPassword: z.string() }))
+  .inputValidator(z.object({ donorId: z.string(), oldPassword: z.string(), newPassword: z.string() }))
   .handler(async ({ data }) => {
     const session = getDonorSessionFromCookie();
     if (!session || session.role !== "donor" || (session.id !== data.donorId && session.donorUserId !== data.donorId)) {
@@ -9701,7 +9701,7 @@ export const getAdminCoordinationData = createServerFn({ method: "GET" }).handle
 });
 
 export const assignHospitalToEmergencyRequest = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       hospitalId: z.string(),
@@ -9927,7 +9927,7 @@ function generateSeedActivityLogs(): HospitalActivityLog[] {
 }
 
 export const getHospitalActivityLogs = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       hospitalId: z.string().optional(),
     }).optional()
@@ -9950,7 +9950,7 @@ export const getHospitalActivityLogs = createServerFn({ method: "POST" })
   });
 
 export const logHospitalActivity = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       hospitalId: z.string(),
       activityType: z.string(),
@@ -10160,7 +10160,7 @@ export type DayWiseDonorActivity = {
 
 /** Get day-wise aggregated donor activity without exposing any PII */
 export const getDonorNetworkActivity = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z
       .object({
         startDate: z.string().optional(),
@@ -10267,7 +10267,7 @@ export const getDonorNetworkActivity = createServerFn({ method: "POST" })
 
 /** Get current donor's blood donation status and usage lifecycle tracking */
 export const getMyDonationStatus = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z
       .object({
         donorId: z.string().optional(),
@@ -10436,7 +10436,7 @@ export type ActiveHospitalBloodRequest = {
 
 /** Get active hospital blood requests for donor portal visibility */
 export const getActiveHospitalBloodRequests = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z
       .object({
         hospitalId: z.string().optional(),
@@ -10599,7 +10599,7 @@ function getGeminiApiKeys(): string[] {
 }
 
 export const hospitalPortalAIChat = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       messages: z.array(
         z.object({
@@ -10944,7 +10944,7 @@ export type DonorHospitalCommunication = {
  * with the requesting hospital at the top and the donor who fulfilled the blood.
  */
 export const getDonorHospitalCommunications = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z
       .object({
         donorId: z.string().optional(),
@@ -11547,7 +11547,7 @@ export function getDonorRealAvailableUnits(
 
 /** Get matching compatible registered donors with available blood units for an active blood request */
 export const getMatchingDonorsForRequest = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string().optional(),
       bloodGroup: bloodGroupEnum.optional(),
@@ -11765,7 +11765,7 @@ export const getMatchingDonorsForRequest = createServerFn({ method: "POST" })
 
 /** Fulfill an active hospital blood request using a matching donor's available blood */
 export const fulfillRequestFromDonorDonation = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z.object({
       requestId: z.string(),
       donationId: z.string(), // can be donor donation id, donationId, or donor id
@@ -12365,7 +12365,7 @@ export type HospitalDonationRecord = {
  * recipient patients (or 'In Hospital Stock'), actual blood group and units given.
  */
 export const getHospitalDonationHistory = createServerFn({ method: "POST" })
-  .validator(
+  .inputValidator(
     z
       .object({
         hospitalId: z.string().optional(),

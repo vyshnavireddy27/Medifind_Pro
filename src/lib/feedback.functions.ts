@@ -66,7 +66,7 @@ function saveFeedbackToFile(entry: FeedbackEntry): void {
 
 // ─── Server functions ──────────────────────────────────────────────────────────
 export const submitFeedback = createServerFn({ method: "POST" })
-  .validator(feedbackSchema)
+  .inputValidator(feedbackSchema)
   .handler(async ({ data }): Promise<{ success: boolean; id?: string; error?: string }> => {
     try {
       // Sanitize strings (trim whitespace, remove null bytes)
@@ -138,7 +138,7 @@ export const getAdminFeedbackList = createServerFn({ method: "GET" })
   });
 
 export const updateFeedbackStatus = createServerFn({ method: "POST" })
-  .validator(z.object({ id: z.string(), status: z.enum(["new", "reviewed", "planned", "resolved"]) }))
+  .inputValidator(z.object({ id: z.string(), status: z.enum(["new", "reviewed", "planned", "resolved"]) }))
   .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
     const filePath = getFeedbackFilePath();
     if (!fs.existsSync(filePath)) return { success: false, error: "file_not_found" };
@@ -158,7 +158,7 @@ export const updateFeedbackStatus = createServerFn({ method: "POST" })
   });
 
 export const deleteFeedback = createServerFn({ method: "POST" })
-  .validator(z.object({ id: z.string() }))
+  .inputValidator(z.object({ id: z.string() }))
   .handler(async ({ data }): Promise<{ success: boolean; error?: string }> => {
     const filePath = getFeedbackFilePath();
     if (!fs.existsSync(filePath)) return { success: false, error: "file_not_found" };

@@ -2,7 +2,11 @@ import { setCookie, getCookie, deleteCookie } from "@tanstack/react-start/server
 import crypto from "node:crypto";
 import type { DonorSession, HospitalSession, AdminSession } from "./auth.functions";
 
-const SESSION_SECRET = process.env.SESSION_SECRET || "medifind-default-super-secret-key-123456789";
+const SESSION_SECRET = process.env.SESSION_SECRET;
+if (!SESSION_SECRET && process.env.NODE_ENV === "production") {
+  throw new Error("SESSION_SECRET must be set in production");
+}
+const SESSION_SIGNING_SECRET = SESSION_SECRET || "medifind-default-super-secret-key-123456789";
 const DONOR_COOKIE_NAME = "donor_session_token";
 const HOSP_COOKIE_NAME = "hospital_session_token";
 const ADMIN_COOKIE_NAME = "admin_session_token";
@@ -29,7 +33,10 @@ type AdminTokenPayload = AdminSession & {
 function signToken(payload: unknown): string {
   const str = JSON.stringify(payload);
   const base64 = Buffer.from(str).toString("base64url");
-  const signature = crypto.createHmac("sha256", SESSION_SECRET).update(base64).digest("base64url");
+  const signature = crypto
+    .createHmac("sha256", SESSION_SIGNING_SECRET)
+    .update(base64)
+    .digest("base64url");
   return `${base64}.${signature}`;
 }
 
@@ -38,7 +45,7 @@ function verifyToken<T>(token: string): T | null {
   if (parts.length !== 2) return null;
   const [base64, signature] = parts;
   const expectedSignature = crypto
-    .createHmac("sha256", SESSION_SECRET)
+    .createHmac("sha256", SESSION_SIGNING_SECRET)
     .update(base64)
     .digest("base64url");
   if (signature !== expectedSignature) return null;

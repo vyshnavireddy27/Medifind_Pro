@@ -36,7 +36,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error("Root ErrorComponent caught:", error);
 
   return (
@@ -52,7 +52,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               An unexpected error occurred while loading this page. Please try again or refresh the
               page.
             </p>
-            {error?.message && (
+            {error instanceof Error && error.message && (
               <div className="mt-2 rounded bg-destructive/10 p-3 text-xs text-destructive font-mono overflow-auto max-h-40">
                 {error.message}
               </div>

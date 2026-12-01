@@ -212,7 +212,7 @@ async function callGemini(
 
 // ─── Server function ──────────────────────────────────────────────────────────
 export const analyzeReport = createServerFn({ method: "POST" })
-  .inputValidator(inputSchema)
+  .validator(inputSchema)
   .handler(async ({ data }): Promise<AnalyzeReportResult> => {
     console.log("[Report] analyzeReport called, file:", data.fileName ?? "unknown");
 

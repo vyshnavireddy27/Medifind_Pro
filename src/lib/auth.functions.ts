@@ -148,7 +148,7 @@ function verifyPassword(password: string, salt: string, storedHash: string): boo
 // ─── Donor Auth ────────────────────────────────────────────────────────────────
 
 export const registerDonorAccount = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       name: z.string().min(2, "Name is required"),
       username: z.string().min(3, "Username is required"),
@@ -223,7 +223,7 @@ export const registerDonorAccount = createServerFn({ method: "POST" })
   });
 
 export const loginDonorAccount = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       loginId: z.string().min(1, "Username, email, or phone is required"),
       password: z.string().min(1, "Password is required"),
@@ -307,7 +307,7 @@ export const loginDonorAccount = createServerFn({ method: "POST" })
 // ─── Hospital Auth ─────────────────────────────────────────────────────────────
 
 export const registerHospitalAccount = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       name: z.string().min(2, "Hospital name is required"),
       hospitalUsername: z.string().min(3, "Hospital Username is required"),
@@ -393,7 +393,7 @@ export const registerHospitalAccount = createServerFn({ method: "POST" })
   });
 
 export const loginHospitalAccount = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       loginId: z.string().min(1, "Official Hospital Email, Username, or ID is required"),
       password: z.string().min(1, "Password is required"),
@@ -462,7 +462,7 @@ export const loginHospitalAccount = createServerFn({ method: "POST" })
   });
 
 export const requestHospitalPasswordReset = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       email: z.string().email("Invalid email address"),
     }),
@@ -485,7 +485,7 @@ export const requestHospitalPasswordReset = createServerFn({ method: "POST" })
 // ─── Google OAuth Auth ─────────────────────────────────────────────────────────
 
 export const loginWithGoogleDonor = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       email: z.string().email("Invalid email"),
       name: z.string().min(1, "Name is required"),
@@ -544,7 +544,7 @@ export const loginWithGoogleDonor = createServerFn({ method: "POST" })
   });
 
 export const loginWithGoogleHospital = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       email: z.string().email("Invalid email"),
     }),
@@ -595,7 +595,7 @@ export const getCurrentAdminSession = createServerFn({ method: "GET" }).handler(
 });
 
 export const loginAdminAccount = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       loginId: z.string().min(1, "Admin Username or ID is required"),
       password: z.string().min(1, "Password is required"),

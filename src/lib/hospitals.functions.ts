@@ -1356,12 +1356,12 @@ export async function findHospitalsImpl({ data }: { data: any }): Promise<any> {
 }
 
 export const findHospitals = createServerFn({ method: "POST" })
-  .inputValidator((d: any) => d)
+  .validator((d: any) => d)
   .handler(findHospitalsImpl);
 
 // ─── resolveLocation (unchanged) ─────────────────────────────────────────────
 export const resolveLocation = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ lat: z.number(), lng: z.number() }))
+  .validator(z.object({ lat: z.number(), lng: z.number() }))
   .handler(async ({ data }) => {
     const mapsKey = getEnvVar("GOOGLE_MAPS_API_KEY") ?? "";
     const rev = await reverseGeocode(mapsKey, data.lat, data.lng);

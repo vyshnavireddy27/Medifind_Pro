@@ -9,16 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as FindHospitalsRouteImport } from './routes/find-hospitals'
-import { Route as BloodBankRouteImport } from './routes/blood-bank'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BloodBankRouteImport } from './routes/blood-bank'
+import { Route as FindHospitalsRouteImport } from './routes/find-hospitals'
 import { Route as ApiFeedbackRouteImport } from './routes/api.feedback'
 import { Route as ApiAdminFeedbackRouteImport } from './routes/api.admin.feedback'
 import { Route as ApiAdminFeedbackIdRouteImport } from './routes/api.admin.feedback.$id'
 
-const FindHospitalsRoute = FindHospitalsRouteImport.update({
-  id: '/find-hospitals',
-  path: '/find-hospitals',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BloodBankRoute = BloodBankRouteImport.update({
@@ -26,9 +26,9 @@ const BloodBankRoute = BloodBankRouteImport.update({
   path: '/blood-bank',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const FindHospitalsRoute = FindHospitalsRouteImport.update({
+  id: '/find-hospitals',
+  path: '/find-hospitals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFeedbackRoute = ApiFeedbackRouteImport.update({
@@ -109,11 +109,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/find-hospitals': {
-      id: '/find-hospitals'
-      path: '/find-hospitals'
-      fullPath: '/find-hospitals'
-      preLoaderRoute: typeof FindHospitalsRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blood-bank': {
@@ -123,11 +123,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BloodBankRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/find-hospitals': {
+      id: '/find-hospitals'
+      path: '/find-hospitals'
+      fullPath: '/find-hospitals'
+      preLoaderRoute: typeof FindHospitalsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/feedback': {
